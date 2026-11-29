@@ -20,7 +20,7 @@
 <!-- à rédiger : revues de sprint et rétros (C32) -->
 <!-- à rédiger : relecture des notes de cadrage (C28) -->
 <!-- à rédiger : mon avis sur les chiffrages (C27) -->
-<!-- à rédiger : l'accompagnement des nouveaux devs (C30) -->
+<!-- à développer : C30, l'accompagnement des nouveaux devs -->
 <!-- à rédiger : les merges et les conflits (C22) -->
 <!-- à rédiger : revues de code, pair programming (C33) -->
 <!-- à rédiger : le TDD, un exemple (C34) -->

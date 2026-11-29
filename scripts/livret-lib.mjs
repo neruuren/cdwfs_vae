@@ -10,7 +10,7 @@ const TAG_RE = /<!--\s*comp(?:[ée]tences?)?\s*:([\s\S]*?)-->/gi;
 // Commentaires de travail : <!-- à rédiger : … -->, <!-- à compléter : … -->, <!-- capture à fournir : … -->…
 // Groupe 1 : le type (« à rédiger »), groupe 2 : la description.
 export const TODO_RE =
-	/<!--\s*((?:à|a) (?:rédiger|rediger|compléter|completer|faire|vérifier|verifier|décider|decider)|capture à fournir|todo)\s*:?\s*([\s\S]*?)-->/gi;
+	/<!--\s*((?:à|a) (?:rédiger|rediger|compléter|completer|faire|vérifier|verifier|décider|decider|développer|developper|creuser)|capture à fournir|todo)\s*:?\s*([\s\S]*?)-->/gi;
 
 export const competenceTags = (text) => {
 	const codes = [];

@@ -97,6 +97,7 @@ avec les 4 langues combinées, il y 5,3 Million de mots racine qui sont liés à
 Les users n'ont pas de password à retenir. un code OTP est envoyé à l'adresse mail à chaque fois qu'un user souhaite se connecter. J'ai mis ça en place après avoir parlé à des utilisateurs que ça rebute totalement de devoir mémoriser un password, et même, c'est une pratique qui est pour certains totalement rédhibitoire. Cela à été une surprise pour moi de constater, après le retour de plusieurs utilisateurs que la façon de s'authentifier ancestrale, donc avec le couple login/password, qui est considérée comme allant de sois par les gens qui baignent dans l'informatique, ne l'est pas pour d'autres. Mais voila, il ne faut pas hésiter à inover.
 
 <!-- à rédiger : combien de users, comment j'ai eu leurs retours (C26) -->
+<!-- à rédiger : les retours via le feedback, la suppression des Word Packs jugés peu utiles (C26) -->
 
 ![Connexion par code OTP](images/lexikos_connexion_otp.png)
 *Connexion sans mot de passe : le code reçu par e-mail.*
@@ -118,17 +119,15 @@ L'écoute : une voix lit le mot ou la phrase pour donner le modèle à imiter.
 La correction : l'élève s'enregistre, et sa prononciation est comparée au mot attendu, avec la même tolérance que pour le quiz. Une prononciation juste fait monter la jauge 'oral' du mot (de 0 à 10).  
 Chaque session consomme du Souffle, une réserve d'énergie qui se recharge avec le temps, car les appels aux modèles ont un coût.
 
-<!-- capture à fournir : enregistrement de la prononciation et résultat, jauge 'oral' -->
 ![Activité de prononciation](images/lexikos_prononciation.png)
-*L'élève s'enregistre, sa prononciation est comparée au mot attendu.*
+*À gauche, la phrase à prononcer et la jauge 'oral' du mot. À droite, le résultat une fois l'élève enregistré.*
 
 ### activité de conversation.
 
 <!-- à rédiger : la conversation -->
 
-<!-- capture à fournir : un échange de conversation en cours -->
 ![Activité de conversation](images/lexikos_conversation.png)
-*Un échange en cours dans l'activité de conversation.*
+*À gauche, le choix du type de conversation. À droite, un échange en cours dans une quête de vocabulaire : les mots déjà placés sont cochés.*
 
 ## La gamification
 
@@ -161,8 +160,9 @@ Equilibrer une économie de jeu est difficile. Il faut que gagner soit motivant 
 anecdote de comportement d'utilisateur :  
 J'avais mis dès le départ le bouton pour les pionniers pour générer des Lexi. il y avait une limite quotidienne d'une certaine somme. Certains utilisateurs allaient dans le jeu pour cliquer sur le bouton pour générer des Lexi. Et après ça, ils ne le dépensaient pas, ils utilisaient juste les fonctionnalités gratuites. Moi, je pensais que les joueurs n'allaient utiliser le bouton de génération que parcequ'ils avaient besoin de faire des achats dans le jeu (plus d'activité de prononciation par exemple), et bien non. Donc ils se sont retrouvé avec des sommes importantes de Lexi non dépensées, ça faussait complétement les statistiques autour de l'économie. En voyant ça, j'ai désactivé la fonctionnalité, ça à entrainé lors arret total de fréquentation. Amusant pour des testeurs.
 
-<!-- à rédiger : ce que montraient les stats, ce que j'en ai tiré (C26, C31) -->
+<!-- à rédiger : ce que montraient les stats (nombre d'activités jouées), ce que j'en ai tiré (C26, C31) -->
 <!-- à rédiger : Souffle et Voix : décidé à partir des coûts (C31) -->
+<!-- à rédiger : l'analyse de l'économie de novembre : coûts, seuil de rentabilité, décisions (C27, C31, C32) -->
 
 # Le backend
 
@@ -219,7 +219,7 @@ flowchart LR
 
 <!-- à rédiger : pourquoi ces couches (C8) -->
 <!-- à rédiger : POO, design patterns (C8) -->
-<!-- à rédiger : monolithe ou microservices (C19) -->
+<!-- à rédiger : monolithe ou microservices, le service d'analyse des sons à part (C19) -->
 
 ## Le dictionnaire
 <!-- compétences : C11, C27 -->
@@ -339,6 +339,7 @@ Un modèle de transcription convertit l'audio de l'élève en texte, puis le ser
 
 <!-- à rédiger : la prononciation : un modèle qui génère des phrases, un modèle qui génère une voix pour dire la phrase, un modèle qui analyse si la prononciation est correcte -->
 <!-- à rédiger : mise en place d'un cache pour sauvegarder les phrases générées afin de les réutiliser -->
+<!-- à rédiger : Azure ou un modèle local pour juger la prononciation : le choix (C18) -->
 
 ### conversation
 
@@ -355,11 +356,11 @@ Un modèle de transcription convertit l'audio de l'élève en texte, puis le ser
 ## Hébergement et exploitation
 
 <!-- à rédiger : la mise en place du projet sur un VPS -->
-<!-- à rédiger : pourquoi un VPS (C18) -->
+<!-- à rédiger : pourquoi un VPS, les services externes : Azure, Mistral, B2… (C18) -->
 <!-- à rédiger : nginx et pm2 (C9) -->
-<!-- à rédiger : docker et podman (C23) -->
-<!-- à rédiger : ci/cd (C25) -->
-<!-- à rédiger : les logs, la supervision (C20) -->
+<!-- à rédiger : docker et podman, le sidecar conteneurisé (C23) -->
+<!-- à rédiger : ci/cd, la sonde de dispo et la veille des dépendances (C25) -->
+<!-- à rédiger : le watchdog et la sonde externe (C20) -->
 <!-- à rédiger : la sauvegarde de la base de données sur un hébergeur indépendant (C13) -->
 <!-- à rédiger : l'incident des sauvegardes de septembre (C13) -->
 <!-- à rédiger : le test de restauration (C13) -->
@@ -369,6 +370,9 @@ Un modèle de transcription convertit l'audio de l'élève en texte, puis le ser
 
 <!-- à rédiger : les conventions REST (C14) -->
 <!-- à rédiger : swagger (C17) -->
+
+![Documentation Swagger de l'API Lexikos](images/lexikos_swagger.png)
+*La documentation OpenAPI de l'API, servie par Swagger UI.*
 
 ## Les tests
 
@@ -394,7 +398,8 @@ Un modèle de transcription convertit l'audio de l'élève en texte, puis le ser
 
 ## La conduite du projet
 
-<!-- à rédiger : comment j'ai organisé le projet seul (C29) -->
+<!-- à rédiger : comment j'ai organisé le projet seul, les arbitrages comme la suppression des Word Packs (C29) -->
+<!-- à rédiger : la note de cadrage des quêtes du jour (C28) -->
 
 ## Git et les pull requests
 
@@ -403,6 +408,6 @@ Un modèle de transcription convertit l'audio de l'élève en texte, puis le ser
 ## Qualité du code et documentation
 
 <!-- à rédiger : eslint, prettier, husky (C33) -->
-<!-- à rédiger : la doc du projet (C35) -->
+<!-- à rédiger : la doc du projet, les docs de décisions (C35) -->
 
 
