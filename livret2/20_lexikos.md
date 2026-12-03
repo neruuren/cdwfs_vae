@@ -329,7 +329,24 @@ sequenceDiagram
 
 Le serveur pioche dans le vocabulaire de l'élève et fait passer en priorité les mots à réviser. Le serveur tolère les petites fautes de frappe.
 
-<!-- à rédiger : comment les mots à réviser sont choisis, comment la tolérance aux fautes de frappe est calculée -->
+#### Le choix des mots
+
+Sont exclus les mots en file d'attente, ceux d'une autre langue et ceux dont la jauge de progression est à 10/10 (dont le contrôle de mémoire n'est pas encore dû).
+Sont gardés les mots à 10/10 à recontrôler (1/3 du quiz max), les mots presque acquis, à 8 ou 9 (1/3 max), les autres en commençant par les plus faibles (s'il en manque, le surplus des 2 premiers complète). Toute la liste est mélangée.
+
+#### La tolérance aux fautes
+
+La réponse est normalisée (on passe tout en minuscule, on retire les espaces audébut et à la fin), puis comparée à toutes les réponses acceptées (synonymes compris).
+S'il n'y a pas de correspondance, on calcul la distance de Levenshtein, c'est à dire la ressemblance avec le mot attendu.
+Ressemblance = 1 - distance / longueur du mot.
+Au dessus de 80%, la réponse est presque correcte. Par exemple, maisom pour maison donne 83%
+
+#### Effet sur la jauge du mot
+
+Correcte : +1
+presque correcte : inchangé
+Faux : -1 à -5 selon le niveau du mot
+avec indice : une bonne réponse devient 'presque correcte', ou fausse si plus de 50% des lettres ont été révélées.
 
 ### prononciation
 
