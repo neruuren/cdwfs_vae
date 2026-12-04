@@ -104,10 +104,28 @@ Les users n'ont pas de password à retenir. un code OTP est envoyé à l'adresse
 
 ## Les activités
 
-### activité de mémorisatinon.
+### activité de mémorisation.
 
-Le choix des mots : les mots à réviser passent en priorité. Les mots déjà maîtrisés ne reviennent que pour un contrôle de temps en temps.  
-La correction : les petites fautes de frappe sont tolérées. une réponse juste fait monter la jauge 'écrit' du mot (de 0 à 10), une réponse fausse la fait baisser.
+Les mots à réviser passent en priorité, et les mots déjà maîtrisés ne reviennent que pour un contrôle de temps en temps. Les petites fautes de frappe sont tolérées. Une réponse juste fait monter la jauge 'écrit' du mot (de 0 à 10), une réponse fausse la fait baisser.
+
+#### Le choix des mots
+
+Sont exclus les mots en file d'attente, ceux d'une autre langue et ceux dont la jauge de progression est à 10/10 (dont le contrôle de mémoire n'est pas encore dû).
+Sont gardés les mots à 10/10 à recontrôler (1/3 du quiz max), les mots presque acquis, à 8 ou 9 (1/3 max), les autres en commençant par les plus faibles (s'il en manque, le surplus des 2 premiers complète). Toute la liste est mélangée.
+
+#### La tolérance aux fautes
+
+La réponse est normalisée (on passe tout en minuscule, on retire les espaces au début et à la fin), puis comparée à toutes les réponses acceptées (synonymes compris).
+S'il n'y a pas de correspondance, on calcule la distance de Levenshtein, c'est-à-dire le nombre de lettres à changer pour passer de la réponse au mot attendu.
+Ressemblance = 1 - distance / longueur du plus long des deux mots.
+Au-dessus de 80 %, la réponse est presque correcte. Par exemple, maisom pour maison donne 83 %.
+
+#### Effet sur la jauge du mot
+
+Correcte : +1
+presque correcte : inchangé
+Faux : -1 à -5 selon le niveau du mot
+avec indice : une bonne réponse devient 'presque correcte', ou fausse si plus de 50% des lettres ont été révélées.
 
 ![Activité de mémorisation](images/lexikos_quiz.png)
 *Une question du quiz de mémorisation et sa correction.*
@@ -116,7 +134,7 @@ La correction : les petites fautes de frappe sont tolérées. une réponse juste
 
 Le choix des mots : en priorité les mots dont la jauge 'oral' est la plus basse. En mode phrase, de courtes phrases contenant le mot sont proposées.  
 L'écoute : une voix lit le mot ou la phrase pour donner le modèle à imiter.  
-La correction : l'élève s'enregistre, et sa prononciation est comparée au mot attendu, avec la même tolérance que pour le quiz. Une prononciation juste fait monter la jauge 'oral' du mot (de 0 à 10).  
+La correction : l'élève s'enregistre, et un service d'évaluation compare chaque son à la prononciation d'un natif, puis donne une note. Une prononciation juste fait monter la jauge 'oral' du mot (de 0 à 10).  
 Chaque session consomme du Souffle, une réserve d'énergie qui se recharge avec le temps, car les appels aux modèles ont un coût.
 
 ![Activité de prononciation](images/lexikos_prononciation.png)
@@ -325,38 +343,38 @@ sequenceDiagram
 
 ## Les activités côté serveur
 
-### mémorisation
-
-Le serveur pioche dans le vocabulaire de l'élève et fait passer en priorité les mots à réviser. Le serveur tolère les petites fautes de frappe.
-
-#### Le choix des mots
-
-Sont exclus les mots en file d'attente, ceux d'une autre langue et ceux dont la jauge de progression est à 10/10 (dont le contrôle de mémoire n'est pas encore dû).
-Sont gardés les mots à 10/10 à recontrôler (1/3 du quiz max), les mots presque acquis, à 8 ou 9 (1/3 max), les autres en commençant par les plus faibles (s'il en manque, le surplus des 2 premiers complète). Toute la liste est mélangée.
-
-#### La tolérance aux fautes
-
-La réponse est normalisée (on passe tout en minuscule, on retire les espaces audébut et à la fin), puis comparée à toutes les réponses acceptées (synonymes compris).
-S'il n'y a pas de correspondance, on calcul la distance de Levenshtein, c'est à dire la ressemblance avec le mot attendu.
-Ressemblance = 1 - distance / longueur du mot.
-Au dessus de 80%, la réponse est presque correcte. Par exemple, maisom pour maison donne 83%
-
-#### Effet sur la jauge du mot
-
-Correcte : +1
-presque correcte : inchangé
-Faux : -1 à -5 selon le niveau du mot
-avec indice : une bonne réponse devient 'presque correcte', ou fausse si plus de 50% des lettres ont été révélées.
-
 ### prononciation
 
-Le serveur pioche dans le vocabulaire de l'élève, en priorité les mots dont la jauge 'oral' est la plus basse. En mode phrase, un LLM génère de courtes phrases contenant le mot, et le serveur vérifie que le mot y figure bien avant de les proposer.  
-Un modèle de synthèse vocale lit le mot ou la phrase.  
-Un modèle de transcription convertit l'audio de l'élève en texte, puis le serveur compare ce texte au mot attendu.
+Une session de prononciation fait appel à trois modèles : un LLM pour générer les phrases, un modèle de synthèse vocale pour les lire, et un service qui juge la prononciation de l'élève.
 
-<!-- à rédiger : la prononciation : un modèle qui génère des phrases, un modèle qui génère une voix pour dire la phrase, un modèle qui analyse si la prononciation est correcte -->
-<!-- à rédiger : mise en place d'un cache pour sauvegarder les phrases générées afin de les réutiliser -->
-<!-- à rédiger : Azure ou un modèle local pour juger la prononciation : le choix (C18) -->
+#### La génération des phrases et des voix
+
+Je fais appel à un modèle peu cher et qui répond vite (Mistral) pour générer le texte des phrases, qui sera prononcé par le modèle TTS. Le serveur vérifie que le mot travaillé figure bien dans chaque phrase avant de la proposer.  
+Ensuite, je fais appel à un autre modèle (OpenAI) pour générer l'audio de la phrase et du mot (TTS). L'avantage, c'est que l'apprenant entend toujours la même voix. En effet, avant, j'utilisais les échantillons de voix fournis par Wiktionary, mais il y avait des problèmes de qualité et de volume. De plus, il fallait de toute façon un modèle pour générer l'audio des phrases.
+
+#### Le cache des phrases et de leur audio
+
+Le texte et l'audio générés sont mis en cache, pour être réutilisables par tout les joueurs : cela limite les coûts d'utilisation des modèles, et aussi les temps d'attente. Un script automatique permet même de générer le cache en avance.
+
+Les phrases sont rangées dans la collection MongoDB `pronunciation_sentences`, avec un document par mot. Sa clé unique est le mot, la langue, la langue maternelle de l'élève et le sens du mot. Chaque mot a au plus 3 phrases et 6 tentatives de génération (une réponse du LLM peut être rejetée par la vérification).
+
+- la tentative est réservée **avant** l'appel au LLM, par un `findOneAndUpdate` qui ne passe que si `generationAttempts` est encore sous 6, et qui l'incrémente ;
+- une phrase est ajoutée par un `$push` qui ne passe que si le tableau n'est pas plein et si la phrase n'y est pas déjà.
+
+#### Le juge de prononciation : Azure ou un modèle local
+<!-- compétences : C18 -->
+
+Pour noter la prononciation, Azure Pronunciation Assessment est le service le moins cher que j'ai trouvé : il est facturé à la seconde d'audio, environ 1 $ de l'heure, soit 0,001 $ par essai sur un mot, 6X plus pour une phrase. Les autres offres commerciales coûtent environ 4 fois plus, ou sont sur devis. Mais cet appel revient à chaque essai de chaque élève : c'est la plus grosse dépense de l'application, et il faut absolument la réduire.  
+Si Azure ne répond pas, le serveur se rabat sur un modèle de transcription : il convertit l'audio en texte, puis compare ce texte au mot attendu.
+
+Deux actions pour la réduire la facture :
+
+- couper les silences au début et à la fin de l'enregistrement avant de l'envoyer : la durée facturée baisse de 25 % en mode mot et de 11 % en mode phrase, sans changement notable de la note ;
+- tester Pronunciada, un modèle open source d'évaluation de la prononciation (anglais, français, allemand, espagnol), qui tourne dans un conteneur sur notre serveur, donc sans facturation à l'appel. Il est léger : environ 335 Mo de mémoire et 0,2 s de traitement par phrase.
+Il tourne actuellement en essai invisible, en mode mot comme en mode phrase : une fois que l'élève a reçu la note d'Azure, le serveur envoie le même enregistrement à Pronunciada et enregistre sa note, sans jamais changer le verdict ni retarder la réponse. Une page d'administration compare les deux notes, de façon anonyme (ni nom, ni session, ni audio conservés). Les premiers retours me font voir que c'est plutôt cohérent avec les phrases, mais beaucoup moins pertinent avec les mots seuls.
+L'idée serait de garder Azure pour les mots, et passer à Pronunciada pour les phrases, plus longues donc plus chères. La décision dépendra de ce que l'essai révélera sur de vrais élèves, et dans les trois autres langues, qui n'ont pas encore été testées.
+Sur tout les modèles que j'ai pu tester, il n'y a que Azure qui est efficace sur les mots isolés.
+Un autre argument aussi est de réduire le temps de traitement entre chaque question, pour éviter de trop faire attendre l'utilisateur.
 
 ### conversation
 
