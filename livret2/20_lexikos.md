@@ -390,8 +390,44 @@ Un autre argument aussi est de réduire le temps de traitement entre chaque ques
 
 ## Hébergement et exploitation
 
-<!-- à rédiger : la mise en place du projet sur un VPS -->
-<!-- à rédiger : pourquoi un VPS, les services externes : Azure, Mistral, B2… (C18) -->
+Déployer sur un VPS, c'était déjà pour avoir quelque chose à montrer, pour accueillir des amis testeurs qui semblaient intéressés, et il me tardait aussi de pouvoir l'utiliser moi-même depuis n'importe où. Voilà, c'était la suite naturelle des choses.  
+Pour l'hébergeur, j'ai étudié plusieurs solutions possibles. Je louais déjà un VPS chez Scaleway pour mon webCV et des tests de projets perso. Mais j'ai décidé de passer chez OVH car pour le même prix, il y avait plus de mémoire, de CPU et d'espace disque. Actuellement, je paye 6,49 € par mois pour louer 4 vCPU, 8 Go de RAM, 80 Go de disque. J'ai préféré un VPS à un hébergement managé (Vercel, Render, MongoDB Atlas…) : je garde la main sur tout, j'y fais tourner les conteneurs et les tâches cron que je veux, et le coût reste fixe.    
+Déployer, c'est une chose, mais je voulais mettre en place un workflow GitHub Actions (fichier YAML dans le dépôt) qui se connecte en SSH au serveur et y lance des scripts. Au début, un push sur main suffisait. Peu à peu, j'ai ajouté des tests, puis, plus tard, une préprod.  
+À une époque, l'app avait besoin de plus de ressources qu'actuellement. C'était quand je testais des modèles de génération de voix (Piper) qui étaient installés localement. Cela consommait énormément de ressources pour un résultat plutôt médiocre. J'ai donc abandonné Piper pour me tourner vers les voix générées par OpenAI.
+
+### Les services externes
+<!-- compétences : C18 -->
+
+Le VPS n'héberge pas tout : plusieurs besoins sont confiés à des services spécialisés.
+
+| Besoin | Service | Remarques |
+|---|---|---|
+| Phrases d'exercice, partenaire de conversation, mots par thème, articles | Mistral (`mistral-small`, `mistral-large`) | LLM d'un fournisseur français |
+| Voix de synthèse des mots, phrases et répliques | OpenAI `gpt-4o-mini-tts` | remplace Piper ; chaque clip est mis en cache et payé une seule fois |
+| Note de prononciation | Azure Speech (Pronunciation Assessment) | facturé à la seconde d'audio, le premier poste de coût |
+| Transcription de la voix (secours) | OpenAI `gpt-4o-mini-transcribe` | prend le relais quand Azure ne répond pas |
+| Paiements | Stripe, PayPal | en mode test pendant la bêta |
+| E-mails (code de connexion, relances, alertes) | Infomaniak (SMTP) | le registrar du domaine, qui gère aussi les DNS ; envoyés par `nodemailer` |
+| Notifications | Web Push (clés VAPID) | standard des navigateurs, sans fournisseur payant |
+| Sauvegardes hors site | Scaleway Object Storage | 15 jours de rétention, environ 0,09 € par mois ; remplace Backblaze B2 depuis octobre 2026 |
+| Chat | serveur Matrix (Synapse) | sur un second VPS OVH |
+| Images Docker | GitHub Container Registry | une image par version déployée |
+| Sonde de disponibilité | GitHub Actions | vérifie lexikos.eu deux fois par heure |
+
+Pourquoi ces choix? 
+- Le coût : Azue est le moins chère pour noter la prononciation. Pour réduire encore la facture (facturé à la seconde d'audio envoyé), je coupe les silences au début et à la fin du fichier avant l'envoi. Je teste Pronunciada. C'est un modèle d'analyse de sons qui tourne en local, ce serait une solution alternative à Azure qui permettrait de le remplacer surtout sur l'analyse des phrases.
+- la qualité : Piper donnait une prononciation différente à chaque génération, donc passé à openAI. Des services de traduction écartés car trop chères ou peu précis
+- la souveraineté et le RGPD : Mistral est Français, Scaleway Européen, OVH Français.
+- la résilience : Les sauvegardes sont chez un autre fournisseur que l'hébergeur.
+
+Comment ils sont intégrés ?
+- clés dans l'environnement, jamais dans le code. MISTRAL_API_KEY, AZURE_SPEECH_KEY, etc. sont écrits dans .env.
+- plan B en cas de panne : Si Azure ne répond pas, la transcription openAI prends le relai.
+- un service qui ne plante jamais l'appli : en cas d'échec les services renvoient null au lieu de lever une erreur.
+- le coût de chaque appel est enregistré et affiché dans l'admin. ça permet de savoir combien coûte un joueur.
+- un cache sur les phrases générées, ainsi que sur les voix des mots et des phrases permet de limiter les appels externes (couts et durée d'appels réduits)
+- un minimum de données est envoyé. Comme le disent les mentions légales, aucune données de compte n'est transmise, l'audio n'est jamais conservé.
+
 <!-- à rédiger : nginx et pm2 (C9) -->
 <!-- à rédiger : docker et podman, le sidecar conteneurisé (C23) -->
 <!-- à rédiger : ci/cd, la sonde de dispo et la veille des dépendances (C25) -->
