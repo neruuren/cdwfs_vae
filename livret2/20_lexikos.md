@@ -1,8 +1,12 @@
 # Lexikos en quelques mots
 
-Lexikos est une application web d'apprentissage du vocabulaire, que j'ai conçue et développée seul. L'utilisateur choisit les mots qu'il veut apprendre, par exemple ceux qu'il ne comprend pas devant une série en VO, et l'application les lui fait retenir grâce à des quiz, des exercices de prononciation et de conversation, le tout dans un esprit de jeu. Elle propose quatre langues (français, anglais, espagnol, allemand) et s'appuie sur son propre dictionnaire de 5,3 millions de mots.
+Lexikos est une application web d'apprentissage du vocabulaire. C'est un projet personnel, que je fais évoluer en fonction des retours de ses utilisateurs. Son principe : l'utilisateur choisit lui-même les mots qu'il veut apprendre, par exemple ceux qu'il ne comprend pas devant une série en version originale, et l'application l'aide à les retenir. Ses fonctionnalités principales :
 
-Techniquement, c'est un frontend React et une API REST Express/Node.js avec une base MongoDB, déployés sur un VPS. Lexikos est en ligne sur **lexikos.eu**, en phase de bêta avec de vrais utilisateurs.
+- **un dictionnaire** de 5,3 millions de mots en quatre langues (français, anglais, espagnol, allemand), dans lequel l'utilisateur choisit ses mots ;
+- **trois activités** : un quiz de mémorisation, des exercices de prononciation notés, et des conversations orales avec un partenaire virtuel ;
+- **une dimension de jeu** : des points, des niveaux, des séries de jours et un classement entre joueurs.
+
+Lexikos est en ligne sur **lexikos.eu**. Il est en bêta fermée : un petit groupe de testeurs, recrutés dans mon réseau, l'utilise et me fait part de ses retours avant l'ouverture au public. Les choix techniques sont présentés plus loin, et les termes techniques sont expliqués dans le [glossaire](#glossaire) en fin de livret.
 
 ![Aperçu de Lexikos](images/lexikos_apercu.png)
 *De gauche à droite : découverte de mots, suivi du vocabulaire, quiz, prononciation, conversation.*
@@ -13,9 +17,9 @@ Techniquement, c'est un frontend React et une API REST Express/Node.js avec une 
 timeline
     title Lexikos, de l'idée à la bêta
     section Les origines
-        Enfance : Le jeu des petits papiers pour apprendre l'anglais
-        Voyage à l'étranger : Le jeu revient, avec des points à gagner
-        Avant 2018 : Premier POC en PHP / MySQL
+        Enfance : Le jeu des petits papiers
+        Voyage à l'étranger : Le même jeu, à plusieurs, avec des points
+        Avant 2018 : Premier prototype en PHP / MySQL
     section Le parcours pro
         2018-2024 : Accenture, SFCC, Vue.js
         2024 : Formation Express et React, template monorepo
@@ -30,157 +34,232 @@ timeline
 
 ## L'origine : le jeu des petits papiers
 
-Tout à commencé en jouant à un jeu très simple en étant enfant, lorsque je devais apprendre du vocabulaire en Anglais, je prenais des bouts de papiers avec écrit d'un côté le mot en Anglais, et de l'autre côté, sa traduction en Français. Tout les petits papiers étaient pliés puis mis dans un chapeau, ensuite, je les piochais un par un et essayait de retrouver la traduction du mot écrit. C'était plutôt efficace pour mémoriser le vocabulaire.  
-Plus tard, après avoir bien avancé mon parcours dans l'informatique, et lors d'un voyage à l'étranger, cette façon d'apprendre du vocabulaire s'est présentée à nouveau à moi. Cette fois-ci, un mot retrouvé faisait gagner 1 point, et à la fin du jeu, on comptait les points, et le perdant payait sa tournée. C'est à ce moment là que je me suis dit qu'il y avait peut-être quelquechose à faire pour informatiser le concept.
+Tout a commencé par un jeu très simple. Quand j'étais à l'école et que je devais apprendre du vocabulaire d'anglais, on m'aidait à réviser de cette façon. On écrivait sur des petits papiers le mot anglais d'un côté et sa traduction en français de l'autre, on les pliait et on les mettait dans un chapeau. Quelqu'un piochait un papier, me lisait le mot, et je devais retrouver la traduction. C'était plutôt efficace pour mémoriser le vocabulaire.
 
-## Un premier POC en PHP
+Bien plus tard, alors que j'avais déjà bien avancé dans mon parcours en informatique, j'ai retrouvé ce jeu lors d'un voyage à l'étranger. Le principe était le même, mais cette fois il y avait plusieurs apprenants. Une nouvelle règle est alors apparue : chaque mot retrouvé rapportait un point, on comptait les points à la fin de la partie, et le perdant payait sa tournée. C'est à ce moment-là que je me suis dit qu'il y avait quelque chose à faire pour informatiser le concept.
 
-En revenant de voyage, j'ai bricolé un POC sur l'idée, avec les technos que j'avais apprises à l'époque, c'est à dire un petit serveur local apache qui faisait tourner phpMyAdmin pour générer dynamiquement du HTML, avec imbriqué du Javascript et du CSS. les donnnées étaient persistées dans une bdd MySQL.  
-A l'époque, je n'étais pas encore un développeur professionnel, et le projet n'a pas été plus loin. Et puis les applis d'apprentissage de langues sont sorties, et je suis dis que l'idée était déjà reprise et je suis passé à autre chose, comme devenir un vrai développeur, me faire embaucher par Accenture et bosser sur des projets d'envergure.
+Lexikos reprend ces deux versions du jeu. Comme la personne qui piochait les papiers, l'application choisit les mots et met l'apprenant au défi : c'est la **mémorisation**. Comme lors du voyage, elle compte les points et compare les joueurs : c'est la **motivation par le jeu** (points d'expérience, niveaux, classement).
+
+## Un premier prototype en PHP
+
+En rentrant de voyage, j'ai bricolé un POC, c'est-à-dire un prototype rapide qui sert à vérifier qu'une idée fonctionne, avant d'y investir plus de temps. Je l'ai fait avec les technologies que je connaissais à l'époque : un petit serveur web sur mon ordinateur, des pages générées en PHP, un peu de JavaScript et de CSS pour l'interface, et une base de données MySQL pour enregistrer les mots.  
+Je n'étais pas encore développeur professionnel, et le projet n'est pas allé plus loin. Puis les applications d'apprentissage des langues se sont multipliées, je me suis dit que l'idée était déjà prise, et je suis passé à autre chose : devenir développeur, être embauché chez Accenture et travailler sur des projets d'envergure.
 
 ## Pourquoi relancer le projet
 
-### Les applis existantes ne me conviennent pas
-
-Bien plus tard, après avoir passé un peut de temps sur les apps d'apprentissage de langue, j'ai ressenti une insatisfaction sur ce qu'on me proposait. En effet j'estime que l'utilisateur devrait être maître des mots qu'il souhaite apprendre. 
-
 ### Mon besoin : les mots inconnus des séries en VO
 
-Cela fait longtemps que je cherche à améliorer mon Anglais. J'aime beaucoup regarder des films et des séries en version originale car j'estime que c'est mieux d'entendre les vrai voix des acteurs. Je met les sous-titre en Anglais, mais pour les sourds et malentendants, de ce fait, le mot écrit apparait au même moment que le mot est prononcé. Je trouve que c'est très important pour se faire l'oreil à la langue. ça arrive très souvent qu'il y ait des mots que je ne comprends pas.  
-Un mot pas compris, je fait pause, recherche le mot dans un dictionnaire, comprends le sens de la phrase et continue. C'est bien, mais le mot n'est pas du tout mémorisé, et l'apprentissage n'avance pas beaucoup.
+Cela fait longtemps que je cherche à améliorer mon anglais. J'aime regarder des films et des séries en version originale, pour entendre la vraie voix des acteurs. J'active les sous-titres en anglais destinés aux sourds et malentendants : le mot écrit apparaît au moment où il est prononcé, ce qui habitue l'oreille à la langue. Il arrive que je ne comprenne pas un mot.  
+Quand c'est le cas, je mets en pause, je cherche le mot dans un dictionnaire, je comprends la phrase et je reprends. Mais le mot n'est pas mémorisé, et l'apprentissage n'avance pas beaucoup.
+
+### Ce que proposent les applications existantes
+<!-- compétences : C26 -->
+
+Bien plus tard, après avoir passé du temps sur les applications d'apprentissage des langues, j'ai ressenti une insatisfaction. Je les ai comparées sur les points qui comptaient pour moi.
+
+| Application | L'utilisateur choisit ses mots | Motivation par le jeu | Prononciation notée | Modèle de prix |
+|---|---|---|---|---|
+| Duolingo | non, impossible d'ajouter ses propres mots | forte | partielle | gratuit avec publicité, abonnement |
+| Babbel | non, cours structurés | faible | partielle | abonnement |
+| Memrise | non, listes toutes faites | moyenne | peu | gratuit limité, abonnement |
+| ELSA Speak | non, impossible d'ajouter ses propres mots | moyenne | oui, c'est son point fort | abonnement |
+| **Lexikos** | **oui, à partir d'un dictionnaire contrôlé** | **forte** | **oui** | **gratuit, achats ponctuels** |
+
+Avec toutes ces applications, je me retrouvais à apprendre des mots qui ne m'intéressaient pas. L'approche d'ELSA Speak sur la prononciation est intéressante, mais là non plus je ne pouvais pas choisir mes mots. J'estime que l'utilisateur devrait être maître des mots qu'il souhaite apprendre : c'est le positionnement de Lexikos.
 
 ### Mon bagage technique : Accenture, SFCC, Vue.js
 
-Chez Accenture, j'ai développé essentiellement en JavaScript. J'ai été formé pour maîtriser Saleforce Commerce Cloud (plateforme ecommerce), tout le développement backend se fait en JavaScript. on utilisait node.js en local pour faire tourner l'environnement de développement.  
-De base, SFCC est une solution monolithique, mais, il y a eu une évolution, des fonctionnalités headless ont été proposées par l'éditeur. j'ais donc appris à maîtriser le framework frontend Vue.js qui utilise JavaScript. J'ai été séduit par cette idée de séparer les responsabilités entre le backend et le frontend. 
+Chez Accenture, j'ai développé essentiellement en JavaScript. J'ai été formé à Salesforce Commerce Cloud (SFCC), une plateforme de sites e-commerce dont toute la partie serveur s'écrit aussi en JavaScript. En local, on utilisait Node.js pour faire tourner l'environnement de développement.  
+À l'origine, SFCC est une solution monolithique : la partie serveur et l'interface sont liées. L'éditeur a ensuite proposé de les séparer (on parle de « headless »), et j'ai appris Vue.js, un framework pour construire des interfaces en JavaScript. J'ai été séduit par cette idée de séparer les responsabilités entre le serveur (le backend) et l'interface (le frontend).
 
 ### Le déclic
 
-Cela faisiait un moment que je cherchais une idée de projet perso à réaliser.  Mes compétences de développeur ayant fait un énorme bon en avant gràce à mon expérience chez Accenture, j'ai décidé de me relancer sur le projet. Les apps existantes ne me conviennent pas, qu'à cela ne tienne, je créé la mienne.  
-il y a eu plein de phases, d'évolutions, de mise à jour majeures, de nouvelles idées en cours de route. je me suis passionné pendant des mois à faire avancer le projet.
+Je cherchais depuis un moment une idée de projet personnel. Mes compétences avaient fait un énorme bond en avant chez Accenture, j'ai donc décidé de me relancer sur le projet. Les applications existantes ne me convenaient pas ? Qu'à cela ne tienne, j'allais créer la mienne.  
+Le projet a connu beaucoup de phases, de nouvelles idées et de refontes en cours de route, et je me suis passionné pendant des mois pour le faire avancer.
 
 ## De l'usage perso à une appli ouverte
 
-Quand j'ai commencé, il y a eu une intense réflexion sur le projet.  
-Initialement, je voulais juste informatiser le jeu avec les petits papiers, uniquement pour mon usage personnel. Puis, très vite je me suis dit que cela pourrait intéresser éventuellement d'autres personnes. ça impliquait mettre en place une interface, des regles, une persistance de data. J'ai donc commencé à réfléchir à la conception.
+Au départ, je voulais simplement informatiser le jeu des petits papiers pour mon usage personnel. Très vite, je me suis dit que cela pourrait intéresser d'autres personnes. Cela impliquait une vraie interface, des règles de jeu, des comptes utilisateurs et un enregistrement durable des données. J'ai donc commencé à réfléchir à la conception.
 
-<!-- à rédiger : faisabilité : temps, coûts, risques (C27) -->
+## Étudier le besoin
+<!-- compétences : C26 -->
 
-## Les choix techniques de départ
+Mon propre usage était le point de départ, mais il ne suffisait pas : il fallait vérifier que d'autres personnes avaient le même besoin, et comprendre ce qu'elles attendaient.
 
-Avant de me lancer sur Lexikos, j'ai voulu rajouter des cordes à mon arc. je me suis formé sur Express, ainsi que sur REACT.js. ça faisait longtemps que je voulais acquérir ces compétences.  
-J'ai ensuite créé un template 'hello world' de projet. Il s'agit d'un monorepo avec un front REACT et une API REST Express/Node.js. L'architecture client/serveur est donc découplée. Je suis parti de ça pour initialiser le projet.  
-outillage posé dès le départ : ESLint, Prettier, Husky, Jest
-Concernant la bdd, j'ai utilisé mongodb. Je n'avais pas encore d'expériences sur cette solution et je voulais essayer quelquechose de nouveau pour moi.  
-j'ai utilisé dès le début git et un repo github, c'est, je trouve une des choses les plus importante à maîtriser dans le quotidien d'un développeur.
+### Des prospects issus de mon réseau
 
-<!-- à rédiger : pourquoi mongo plutôt que du SQL (C12) -->
+J'ai identifié des prospects issus de mon réseau, désireux d'apprendre une langue étrangère, mais pas tous la même. C'est ce qui m'a conduit à proposer plusieurs langues dès le départ, utilisables dans n'importe quelle combinaison : un germanophone peut y apprendre l'espagnol, par exemple. Pour ne pas me surcharger, je me suis limité à quatre langues : français, anglais, espagnol et allemand, quitte à en ajouter plus tard.
+
+### Un entretien de groupe : la connexion sans mot de passe
+
+J'étais déjà conscient du problème : autour de moi, j'ai de nombreux exemples de personnes pour qui trouver un mot de passe est une galère. Souvent, elles utilisent le même partout, avec quelques variantes, et le tout est noté sur un papier ou dans un fichier Excel non sécurisé.
+
+Lors d'une soirée avec des amis, utilisateurs aguerris sans être informaticiens, j'ai orienté la conversation sur ce qui leur plaît et leur déplaît dans les outils qu'ils utilisent tous les jours. Un point est revenu avec force : devoir créer et retenir un mot de passe les rebute, et pour certains c'est même rédhibitoire. Ils abandonnent une inscription plutôt que d'inventer un mot de passe de plus.
+
+Ce qui m'a surpris, c'est l'ampleur du rejet. Pour quelqu'un qui baigne dans l'informatique, le couple identifiant et mot de passe va de soi : les informaticiens utilisent des coffres-forts à mots de passe, une pratique qui n'est pas du tout répandue chez les utilisateurs que j'ai questionnés. Je me suis demandé si le mot de passe était vraiment nécessaire, et j'en ai conclu qu'on pouvait très bien s'en passer. Cette pratique se répand d'ailleurs : certains grands sites web l'ont déjà adoptée. Le code reçu par e-mail, habituellement utilisé comme second facteur d'authentification, devient le facteur principal et unique.
+
+J'ai donc supprimé le mot de passe : pour se connecter, l'utilisateur saisit son adresse e-mail et reçoit un code à usage unique (code OTP). Il ne faut pas hésiter à innover, même sur ce qui semble aller de soi. Le fonctionnement technique est détaillé dans la partie [L'authentification](#l-authentification).
+
+### Le questionnaire aux testeurs
+
+<!-- à compléter : questionnaire Google Forms envoyé en décembre 2026 aux testeurs : nombre de réponses, résultats principaux (raisons des abandons, activités préférées, avis sur la connexion par code, disposition à payer), un ou deux graphiques, et ce que j'en ai décidé -->
+
+## La bêta fermée
+<!-- compétences : C26, C31 -->
+
+J'ai d'abord ouvert Lexikos à un cercle restreint de testeurs, recrutés parmi ma famille et mes amis : des personnes faciles à solliciter, de bonne volonté pour m'aider et me donner leur avis. Le but est de corriger et d'ajuster l'application avant de l'ouvrir au public.
+
+J'ai vite appris une leçon : beaucoup acceptaient pour me faire plaisir, venaient une fois, puis ne revenaient plus. Or je cherche des utilisateurs sur la durée, les seuls qui peuvent donner des retours pertinents. Aujourd'hui, je ne propose de tester Lexikos qu'aux personnes qui veulent réellement enrichir leur vocabulaire dans une langue.
+
+| Indicateur, au 27 novembre 2026 | Valeur |
+|---|---|
+| Testeurs inscrits | 11 |
+| Testeurs actifs sur les 30 derniers jours | 4 |
+| Testeurs réguliers (plus de 30 quiz) | 3 |
+| Testeurs qui ont arrêté après 2 ou 3 quiz | 5, dont 2 inscrits en novembre |
+| Quiz joués | 135, avec un score moyen de 84 % |
+| Sessions de prononciation / de conversation | 5 / 0 |
+
+Ces chiffres sont modestes, et ils m'apprennent déjà plusieurs choses :
+
+- les testeurs utilisent presque uniquement le quiz de mémorisation. La prononciation et la conversation restent marginales, pour une raison que je n'avais pas anticipée : certains ne sont presque jamais seuls, et craignent de gêner les personnes autour d'eux en prononçant des phrases à voix haute ;
+- plusieurs testeurs ont décroché après quelques quiz, ce qui confirme la leçon sur le recrutement. Le questionnaire doit permettre d'en savoir plus.
+
+<!-- à compléter : raisons des abandons d'après le questionnaire -->
+
+### Ce que j'ai fait des retours
+
+Les retours me parviennent par trois canaux : un formulaire intégré à l'application, qui joint automatiquement le navigateur et la taille d'écran (5 retours à ce jour : 2 sur l'ergonomie, 1 bug sur l'autorisation du micro, 2 suggestions), les échanges directs avec les testeurs, et le questionnaire. Chaque retour du formulaire a donné lieu à un correctif.
+
+Les retours peuvent aussi conduire à supprimer une fonctionnalité. Les Word Packs étaient des listes de mots par thème, constituées automatiquement à partir des catégories du dictionnaire. Je les trouvais moi-même bancales : certaines catégories regroupaient beaucoup trop de mots, et certains mots proposés avaient une traduction sans rapport avec le thème de la catégorie. Deux testeurs n'ont absolument pas été convaincus et n'ont plus rejoué. Ces retours ont confirmé mon impression, et j'ai supprimé la fonctionnalité. Elle a été remplacée par la découverte de mots : l'utilisateur choisit un thème ou un texte, l'application lui propose des mots, et il coche ceux qu'il veut garder.
 
 # Les fonctionnalités
 
+Cette partie présente les fonctionnalités dans les grandes lignes. Leur fonctionnement détaillé (règles de choix des mots, tolérance aux fautes, calcul des jauges) est décrit en [annexe A](#annexe-a-les-fonctionnalites-en-detail).
+
 ## Le dictionnaire : l'utilisateur choisit ses mots
 
-### Quatre langues dès le départ
-
-J'ai dans mon entourage plusieurs personnes désireuses d'apprendre une langue étrangère. je voulais que dès le départ ma solution propose plusieurs langues. Mais je ne voulais en proposer trop d'un coup pour ne pas me surcharger. Je me suis dis que 4 langues suffiraient au départ. quitte à en rajouter plus tard. Les 4 langues de base sont le Français, l'Anglais, l'Espagnol, l'Allemand. L'idée c'est que ce soit utilisable dans n'importe quelle combinaison. Par exempe, un Allemand peut y apprendre l'Espagnol. L'interface est écrite dans la langue maternelle de l'utilisateur (la landing page s'affiche dans la langue du navigateur avec un fallback sur l'anglais, puis le user sélectionne sa langue maternelle lors de la création de son compte).  
-avec les 4 langues combinées, il y 5,3 Million de mots racine qui sont liés à des variations (conjugaisons, divers formes grammaticales), ainsi qu'à des traductions. Le dictionnaire installé est donc très complet.  
+L'utilisateur cherche un mot dans le dictionnaire et l'ajoute à son vocabulaire. L'interface est affichée dans sa langue maternelle : la page d'accueil s'affiche dans la langue du navigateur (en anglais par défaut), puis l'utilisateur choisit sa langue maternelle en créant son compte.  
+Avec les quatre langues réunies, le dictionnaire compte 5,3 millions de mots racine (la forme de base d'un mot, comme l'infinitif d'un verbe ou le singulier d'un nom), reliés à leurs variantes (conjugaisons, pluriels…) et à leurs traductions.
 
 ![Ajout d'un mot au vocabulaire](images/lexikos_ajout_mot.png)
 *Recherche d'un mot dans le dictionnaire et ajout à son vocabulaire.*
 
-<!-- à rédiger : ajouter un mot à son vocabulaire -->
 <!-- à rédiger : le système qui permet de générer des listes de mots en partant d'un sujet ou d'un livre libre de droits -->
 
 ## Se connecter sans mot de passe
-<!-- compétences : C26 -->
 
-Les users n'ont pas de password à retenir. un code OTP est envoyé à l'adresse mail à chaque fois qu'un user souhaite se connecter. J'ai mis ça en place après avoir parlé à des utilisateurs que ça rebute totalement de devoir mémoriser un password, et même, c'est une pratique qui est pour certains totalement rédhibitoire. Cela à été une surprise pour moi de constater, après le retour de plusieurs utilisateurs que la façon de s'authentifier ancestrale, donc avec le couple login/password, qui est considérée comme allant de sois par les gens qui baignent dans l'informatique, ne l'est pas pour d'autres. Mais voila, il ne faut pas hésiter à inover.
-
-<!-- à rédiger : combien de users, comment j'ai eu leurs retours (C26) -->
-<!-- à rédiger : les retours via le feedback, la suppression des Word Packs jugés peu utiles (C26) -->
+L'utilisateur n'a pas de mot de passe à retenir : à chaque connexion, il reçoit un code par e-mail. Ce choix est né d'échanges avec des utilisateurs, notamment lors d'un [entretien de groupe](#un-entretien-de-groupe-la-connexion-sans-mot-de-passe).
 
 ![Connexion par code OTP](images/lexikos_connexion_otp.png)
 *Connexion sans mot de passe : le code reçu par e-mail.*
 
 ## Les activités
 
-### activité de mémorisation.
+Lexikos propose trois activités. Chaque mot a deux jauges de progression, de 0 à 10 : la mémorisation fait progresser la jauge « écrit », la prononciation la jauge « oral ».
 
-Les mots à réviser passent en priorité, et les mots déjà maîtrisés ne reviennent que pour un contrôle de temps en temps. Les petites fautes de frappe sont tolérées. Une réponse juste fait monter la jauge 'écrit' du mot (de 0 à 10), une réponse fausse la fait baisser.
-
-#### Le choix des mots
-
-Sont exclus les mots en file d'attente, ceux d'une autre langue et ceux dont la jauge de progression est à 10/10 (dont le contrôle de mémoire n'est pas encore dû).
-Sont gardés les mots à 10/10 à recontrôler (1/3 du quiz max), les mots presque acquis, à 8 ou 9 (1/3 max), les autres en commençant par les plus faibles (s'il en manque, le surplus des 2 premiers complète). Toute la liste est mélangée.
-
-#### La tolérance aux fautes
-
-La réponse est normalisée (on passe tout en minuscule, on retire les espaces au début et à la fin), puis comparée à toutes les réponses acceptées (synonymes compris).
-S'il n'y a pas de correspondance, on calcule la distance de Levenshtein, c'est-à-dire le nombre de lettres à changer pour passer de la réponse au mot attendu.
-Ressemblance = 1 - distance / longueur du plus long des deux mots.
-Au-dessus de 80 %, la réponse est presque correcte. Par exemple, maisom pour maison donne 83 %.
-
-#### Effet sur la jauge du mot
-
-Correcte : +1
-presque correcte : inchangé
-Faux : -1 à -5 selon le niveau du mot
-avec indice : une bonne réponse devient 'presque correcte', ou fausse si plus de 50% des lettres ont été révélées.
+- **La mémorisation** : un quiz où l'on traduit ses mots. Les mots à réviser passent en priorité, les mots acquis reviennent de temps en temps pour un contrôle, et les petites fautes de frappe sont tolérées. (C'est le jeu des petits papiers, informatisé).
+- **La prononciation** : une voix lit le mot ou une courte phrase, l'utilisateur s'enregistre, et un service d'évaluation compare sa prononciation à celle d'un natif.
+- **La conversation** : un dialogue oral avec un partenaire virtuel, dans lequel il faut placer ses mots.
 
 ![Activité de mémorisation](images/lexikos_quiz.png)
 *Une question du quiz de mémorisation et sa correction.*
 
-### activité de prononciation.
-
-Le choix des mots : en priorité les mots dont la jauge 'oral' est la plus basse. En mode phrase, de courtes phrases contenant le mot sont proposées.  
-L'écoute : une voix lit le mot ou la phrase pour donner le modèle à imiter.  
-La correction : l'élève s'enregistre, et un service d'évaluation compare chaque son à la prononciation d'un natif, puis donne une note. Une prononciation juste fait monter la jauge 'oral' du mot (de 0 à 10).  
-Chaque session consomme du Souffle, une réserve d'énergie qui se recharge avec le temps, car les appels aux modèles ont un coût.
-
 ![Activité de prononciation](images/lexikos_prononciation.png)
-*À gauche, la phrase à prononcer et la jauge 'oral' du mot. À droite, le résultat une fois l'élève enregistré.*
-
-### activité de conversation.
-
-<!-- à rédiger : la conversation -->
+*À gauche, la phrase à prononcer et la jauge « oral » du mot. À droite, le résultat une fois l'utilisateur enregistré.*
 
 ![Activité de conversation](images/lexikos_conversation.png)
 *À gauche, le choix du type de conversation. À droite, un échange en cours dans une quête de vocabulaire : les mots déjà placés sont cochés.*
 
+<!-- à rédiger : la conversation, en quelques lignes -->
+
 ## La gamification
 
-XP et niveaux : monter de niveau débloque des fonctionnalités.  
-Série (streak) : on enchaîne les jours d'activité. Une série cassée peut être rachetée, avec des limites.  
-Badges : ils sont attribués selon des seuils (nombre de quiz, mots maîtrisés…).
-Saisons : un classement remis à zéro toutes les 2 semaines.
+La gamification consiste à reprendre des mécaniques de jeu (points, niveaux, récompenses, compétition) dans une application qui n'est pas un jeu, pour donner envie d'y revenir. Dans Lexikos, c'est l'héritage de la version à plusieurs du jeu des petits papiers, celle où l'on comptait les points :
+
+- **l'expérience et les niveaux** : chaque activité rapporte des points d'expérience, et monter de niveau débloque des fonctionnalités ;
+- **la série** : le nombre de jours d'activité d'affilée. Une série cassée peut être rachetée, dans certaines limites ;
+- **les badges** : ils récompensent des étapes (nombre de quiz joués, de mots maîtrisés…) ;
+- **les saisons** : un classement entre joueurs, remis à zéro toutes les deux semaines, pour qu'un nouvel arrivant puisse rattraper les autres joueurs ;
+- **les quêtes** : des objectifs du jour et de la semaine, qui incitent les joueurs à prolonger leur session quotidienne.
 
 ![Gamification](images/lexikos_gamification.png)
 *Niveau, série, badges et classement de la saison.*
 
 ## L'économie
+<!-- compétences : C27, C31 -->
 
-Les Lexi se gagnent en jouant, avec un plafond par jour. Il est également possible de les acheter avec des Euros. Kos est la monnaie premium, achetée ou obtenue en convertissant des Lexi.  
+### L'objectif : que Lexikos finance ses propres frais
 
-Je ne fait payer ce qui coûte et rien d'autre :  
-L'activité de mémorisation est gratuite et illimitée car elle ne coute rien à faire tourner (à part quelques ressources de serveur).  
-La prononciation et la conversation consomment de l'énergie, parce que chaque tour appelle un modèle payant.  
-Il y a deux réserves d'énergie séparées, le Souffle et la Voix car une conversation coûte environ dix fois plus cher qu'une prononciation.  
-les deux réserves d'énergie se renouvellent toutes seules avec le temps, mais il est possible d'accélérer la régénération en dépensant des Kos.  
+Mon objectif n'est pas d'en tirer un revenu, mais que Lexikos couvre ses propres frais :
 
-<!-- à rédiger : la boutique -->
+- les frais fixes : le serveur loué chez OVH (6,49 € par mois), le nom de domaine, les sauvegardes chez Scaleway, et les frais liés à mon statut d'auto-entrepreneur (la cotisation foncière des entreprises, ou CFE, et le compte bancaire) ;
+- les appels aux modèles, qui augmentent avec le nombre de joueurs ;
+- sur chaque vente, les commissions des moyens de paiement (environ 6,5 % chez Stripe et 10 % chez PayPal sur un pack de 5 €) et les cotisations sociales d'auto-entrepreneur (environ 21 à 25 % du chiffre d'affaires). Il reste ainsi environ 0,72 € net par euro encaissé.
+
+<!-- à compléter : total mensuel des frais fixes (l'analyse donne ~15 € de frais fixes hors VPS, et ~16 € de frais actuels : à vérifier) -->
+
+### Le principe : ne faire payer que ce qui coûte
+
+- La mémorisation est gratuite et illimitée, car elle ne coûte presque rien à faire tourner.
+- La prononciation et la conversation consomment de l'énergie, car chaque échange appelle un modèle payant. Il y a deux réserves d'énergie séparées, le Souffle et la Voix, car une conversation coûte environ dix fois plus cher qu'une prononciation. Elles se rechargent seules avec le temps.
+- Deux monnaies circulent dans le jeu : les Lexi se gagnent en jouant (avec un plafond par jour) ou s'achètent ; les Kos, la monnaie premium, s'achètent ou s'obtiennent en convertissant des Lexi. Ils permettent notamment de recharger plus vite son énergie.
 
 ![La boutique](images/lexikos_boutique.png)
 *La boutique : packs de Lexi et de Kos, réserves de Souffle et de Voix.*
 
-Actuellement, la phase beta est en cours, les achats dans la boutique se font sur des comptes stripe et paypal de test. Lorsque la beta sera terminée, les véritables moyens de paiements seront ouverts et toutes les sommes achetées lors de la beta seront remises à 0 via un job. Les testeurs de la phase beta recevront un badge de pionnier qui leur permettra de générer quelques Lexi / semaine gratuitement en remerciements de leur aide apportée.  
-Equilibrer une économie de jeu est difficile. Il faut que gagner soit motivant sans que ça impacte les ventes.  
+Pendant la bêta, les achats passent par des comptes Stripe et PayPal de test, sans argent réel. À la fin de la bêta, les vrais paiements seront ouverts, les soldes remis à zéro, et les testeurs recevront un badge de pionnier en remerciement.
 
-anecdote de comportement d'utilisateur :  
-J'avais mis dès le départ le bouton pour les pionniers pour générer des Lexi. il y avait une limite quotidienne d'une certaine somme. Certains utilisateurs allaient dans le jeu pour cliquer sur le bouton pour générer des Lexi. Et après ça, ils ne le dépensaient pas, ils utilisaient juste les fonctionnalités gratuites. Moi, je pensais que les joueurs n'allaient utiliser le bouton de génération que parcequ'ils avaient besoin de faire des achats dans le jeu (plus d'activité de prononciation par exemple), et bien non. Donc ils se sont retrouvé avec des sommes importantes de Lexi non dépensées, ça faussait complétement les statistiques autour de l'économie. En voyant ça, j'ai désactivé la fonctionnalité, ça à entrainé lors arret total de fréquentation. Amusant pour des testeurs.
+### La méthode : mesurer le coût de chaque appel
 
-<!-- à rédiger : ce que montraient les stats (nombre d'activités jouées), ce que j'en ai tiré (C26, C31) -->
-<!-- à rédiger : Souffle et Voix : décidé à partir des coûts (C31) -->
-<!-- à rédiger : l'analyse de l'économie de novembre : coûts, seuil de rentabilité, décisions (C27, C31, C32) -->
+Le coût de chaque appel à un modèle est enregistré en base de données : le service appelé, la durée d'audio ou le nombre de mots traités, et le coût estimé. Le 1er novembre 2026, j'ai analysé ces données pour répondre à trois questions : combien coûte un joueur, à partir de combien de joueurs Lexikos s'autofinance, et quels réglages changer.
+
+### Les résultats
+
+- **Coût par activité** : une session de mémorisation ne coûte rien, une session de prononciation environ 0,011 $, une conversation environ 0,035 $. La note de prononciation est le premier poste de coût.
+- **Coût total depuis septembre 2026** : 2,26 $.
+- **Seuil d'autofinancement** : environ 250 joueurs actifs par mois, en faisant l'hypothèse que 1 % d'entre eux dépense 15 € par mois et si la prononciation et la conversation restent peu utilisées. Si elles deviennent l'usage principal, le coût des joueurs gratuits dépasse les revenus : c'est le paramètre qui décide de tout.
+- **L'usage actuel de la voix** : les testeurs utilisent peu la prononciation et la conversation, notamment parce qu'ils n'osent pas parler à voix haute quand ils ne sont pas seuls. C'est ce qui maintient le coût bas aujourd'hui.
+- **Limite** : avec une poignée de testeurs et des paiements de test, la bêta ne permet pas encore de mesurer le comportement d'achat. Ces résultats reposent sur des coûts mesurés et des comportements supposés.
+
+### Les décisions
+
+- La conversation gratuite est limitée à une par jour.
+- Des passes de 30 jours, achetés en Kos, permettent de pratiquer davantage la prononciation ou la conversation.
+- De nouveaux achats en Lexi (avatars, protection de la série) donnent un usage à la monnaie gagnée en jouant.
+- Une page d'administration suit le coût par joueur actif et la part de joueurs qui utilisent la voix.
+
+### Un comportement inattendu
+
+Dès le départ, les pionniers disposaient d'un bouton pour obtenir gratuitement des Lexi, avec une limite par jour. Je pensais qu'ils l'utiliseraient au moment de faire un achat, par exemple pour plus de prononciation. En réalité, certains venaient cliquer sur le bouton, puis ne dépensaient rien et utilisaient seulement les fonctionnalités gratuites. Ils accumulaient des Lexi, ce qui faussait complètement les statistiques de l'économie. J'ai désactivé le bouton, ce qui a entraîné un arrêt total de leur fréquentation. Amusant, pour des testeurs ! Équilibrer une économie de jeu est difficile : gagner doit rester motivant, sans rendre l'achat inutile.
+
+## Une démarche d'innovation continue
+
+La connexion sans mot de passe n'est pas un cas isolé. Tout au long du projet, j'ai suivi la même démarche : partir d'un problème, tester plusieurs pistes, mesurer, puis décider.
+
+Pour repérer de nouvelles pistes, je me tiens informé en continu : je reçois des résumés d'articles qui me tiennent au courant des évolutions techniques.
+
+| Problème | Ce que j'ai fait | Décision |
+|---|---|---|
+| Le mot de passe rebute certains utilisateurs | observations autour de moi, entretien de groupe | connexion par code reçu par e-mail |
+| Trouver des traductions fiables à moindre coût | saisie libre, API de traduction, LLM | import du dictionnaire libre Wiktionary |
+| Proposer des listes de mots par thème | Word Packs construits à partir des catégories du dictionnaire, écartés après les retours des testeurs | découverte de mots : l'utilisateur choisit un thème ou un texte, puis coche les mots qu'il garde |
+| Une voix de synthèse de qualité | voix de Wiktionary, Piper installé sur le serveur | voix générées par OpenAI, mises en cache |
+| Le coût de la note de prononciation | comparaison des services | Azure, avec suppression des silences : -25 % de durée facturée sur un mot, -11 % sur une phrase |
+| Réduire encore ce coût | Pronunciada, un modèle libre installé sur le serveur, testé en parallèle d'Azure | essai en cours |
+| La plupart des utilisateurs que je connais naviguent sur leur smartphone | publication sur les stores d'applications, écartée car elle demande du temps de développement supplémentaire | application web installable (PWA) : une icône sur l'écran d'accueil, sans barre d'adresse, comme une application |
+
+Chacune de ces décisions est détaillée dans la partie technique.
+
+# Les choix techniques de départ
+
+Avant de me lancer, j'ai voulu ajouter des cordes à mon arc : je me suis formé à Express, un outil pour écrire la partie serveur en JavaScript avec Node.js, et à React, une bibliothèque pour construire des interfaces. Cela faisait longtemps que je voulais acquérir ces compétences.  
+J'ai ensuite créé un modèle de projet minimal, réunissant dans un même dépôt de code (un « monorepo ») une interface React et une API REST Express. Une API est la porte d'entrée du serveur : l'interface lui envoie des requêtes (« donne-moi les mots à réviser », « enregistre cette réponse ») et reçoit des données en retour. L'interface et le serveur sont ainsi indépendants l'un de l'autre. C'est de ce modèle que je suis parti pour lancer Lexikos.  
+J'ai mis en place dès le départ des outils qui garantissent la qualité du code : ESLint et Prettier pour le style, Husky pour lancer des vérifications automatiques avant chaque commit (l'enregistrement d'une modification dans Git), Jest pour les tests automatisés.  
+Pour la base de données, j'ai choisi MongoDB. Je n'avais pas encore d'expérience sur cette solution, et je voulais essayer quelque chose de nouveau.  
+J'ai utilisé Git et un dépôt GitHub dès le premier jour : garder l'historique de chaque modification est, selon moi, l'une des choses les plus importantes à maîtriser au quotidien pour un développeur.
+
+<!-- à rédiger : pourquoi mongo plutôt que du SQL (C12) -->
 
 # Le backend
 
@@ -469,7 +548,7 @@ Comment ils sont intégrés ?
 
 ## La conduite du projet
 
-<!-- à rédiger : comment j'ai organisé le projet seul, les arbitrages comme la suppression des Word Packs (C29) -->
+<!-- à rédiger : comment j'ai organisé le projet seul, les arbitrages (C29) ; renvoyer à la suppression des Word Packs, racontée dans « La bêta fermée » -->
 <!-- à rédiger : la note de cadrage des quêtes du jour (C28) -->
 
 ## Git et les pull requests
